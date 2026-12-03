@@ -1,0 +1,43 @@
+name: ScreenTranslate
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  ScreenTranslate:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - target: Broadcast
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.screentranslate]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.screentranslate
+  Broadcast:
+    type: app-extension
+    platform: iOS
+    sources: [Broadcast]
+    info:
+      path: Broadcast/Info.plist
+      properties:
+        CFBundleDisplayName: Broadcast
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+    entitlements:
+      path: Broadcast/Broadcast.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.screentranslate]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.screentranslate.broadcast
