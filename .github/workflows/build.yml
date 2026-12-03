@@ -1,0 +1,23 @@
+name: Build IPA
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen ldid
+      - run: xcodegen generate
+      - run: |
+          xcodebuild -project ScreenTranslate.xcodeproj -scheme ScreenTranslate \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - run: |
+          mkdir Payload
+          cp -r build/Build/Products/Release-iphoneos/ScreenTranslate.app Payload/
+          ldid -SApp/App.entitlements Payload/ScreenTranslate.app/ScreenTranslate
+          ldid -SBroadcast/Broadcast.entitlements Payload/ScreenTranslate.app/PlugIns/Broadcast.appex/Broadcast
+          zip -r ScreenTranslate.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenTranslate-ipa
+          path: ScreenTranslate.ipa
